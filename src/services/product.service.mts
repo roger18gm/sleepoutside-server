@@ -14,9 +14,11 @@ import {buildPaginationWrapper, formatFields} from './utils.mts'
   if(category) {
       find.search.category = category as Product["category"];
   }
-  if(q) {
-      find.search.name = q;
-      find.search.descriptionHtmlSimple = q;
+  if(q && q.trim()) {
+      // Escape regex characters so a search like "2+ person" is treated as plain text
+      const pattern = new RegExp(q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+      // Match products whose name OR description contains the search text, ignoring case
+      find.search.$or = [{ name: pattern }, { descriptionHtmlSimple: pattern }];
   }
   // now that we know what we have send it to the model and get the results.
  const data = await productModel.getAllProducts(find);
